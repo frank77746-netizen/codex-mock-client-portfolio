@@ -1,0 +1,2 @@
+import{readdir,readFile}from'node:fs/promises';import{join}from'node:path';
+const roots=['src','tests'];let bad=false;async function walk(p){for(const e of await readdir(p,{withFileTypes:true})){const f=join(p,e.name);if(e.isDirectory())await walk(f);else if(/\.(js|mjs)$/.test(f)){const s=await readFile(f,'utf8');if(s.includes('API_KEY="')||s.includes('API_KEY=\'')){console.error('疑似寫死金鑰:',f);bad=true}if(/console\.log\(/.test(s))console.warn('提示：發現 console.log:',f)}}}for(const r of roots)await walk(r);if(bad)process.exit(1);console.log('靜態檢查通過');

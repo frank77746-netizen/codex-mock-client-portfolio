@@ -1,0 +1,2 @@
+export const fallbackWeather={source:'內建氣象示範資料',updatedAt:'2026-07-17T01:00:00Z',isDemo:true,stores:[{id:'taipei',name:'臺北中山店',area:'臺北市中山區',temperature:36,rain:28,wind:12,summary:'午後雷陣雨機率高，晚間降雨趨緩'},{id:'taichung',name:'臺中勤美店',area:'臺中市西區',temperature:34,rain:12,wind:8,summary:'高溫炎熱，午後局部短暫雨'},{id:'kaohsiung',name:'高雄鹽埕店',area:'高雄市鹽埕區',temperature:35,rain:52,wind:22,summary:'間歇強降雨，沿海風勢偏強'}]};
+export const defaultTasks=['確認招牌與戶外物品固定','檢查排水孔與門口防水','確認外送夥伴聯繫方式','盤點飲用水與備用照明'];

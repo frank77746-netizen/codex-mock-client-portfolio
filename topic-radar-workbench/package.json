@@ -1,0 +1,1 @@
+{"name":"topic-radar-workbench","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"node server.mjs","test":"node --test","lint":"node scripts/check.mjs","typecheck":"node scripts/check.mjs","check":"npm run lint && npm test"}}

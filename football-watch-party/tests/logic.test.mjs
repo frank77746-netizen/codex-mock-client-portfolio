@@ -1,0 +1,14 @@
+import test from'node:test';import assert from'node:assert/strict';import{escapeHtml,filterMatches,formatTaipei,validateBooking,reservationsCsv}from'../src/logic.js';
+import { validateDemoCredentials } from '../src/auth.js';
+import { fallbackMatches, loadAdminMatches } from '../src/admin-data.js';
+const matches=[{id:'1',localDate:'2026-07-17',home:'藍浪',away:'金翼',stage:'小組賽',seats:2,kickoff:'2026-07-17T01:00:00Z'},{id:'2',localDate:'2026-07-18',home:'紅星',away:'綠原',stage:'八強',seats:0,kickoff:'2026-07-17T16:00:00Z'}];
+test('組合篩選日期、隊伍及階段',()=>assert.equal(filterMatches(matches,{date:'2026-07-17',team:'藍',stage:'小組賽'}).length,1));
+test('時間轉換為臺灣時間',()=>assert.match(formatTaipei(matches[0].kickoff),/09:00/));
+test('拒絕錯誤電話與超額人數',()=>{const e=validateBooking({name:'王小明',phone:'123',guests:'3',matchId:'1',agree:true},matches);assert.ok(e.phone);assert.ok(e.guests)});
+test('有效預約沒有錯誤',()=>assert.deepEqual(validateBooking({name:'王小明',phone:'0912345678',guests:'2',matchId:'1',agree:true},matches),{}));
+test('CSV 正確跳脫逗號',()=>assert.match(reservationsCsv([{id:'1',name:'王,小明',phone:'09',guests:2,matchId:'1',status:'待確認',createdAt:'now'}]),/"王,小明"/));
+test('管理端輸出跳脫 HTML 並防止 CSV 公式',()=>{assert.equal(escapeHtml('<img onerror=alert(1)>'),'&lt;img onerror=alert(1)&gt;');assert.ok(reservationsCsv([{id:'1',name:'=1+1',phone:'09',guests:2,matchId:'1',status:'待確認',createdAt:'now'}]).includes(",'=1+1,"))});
+test('示範後台接受文件所列帳密',()=>{assert.equal(validateDemoCredentials('demo','portfolio'),true);assert.equal(validateDemoCredentials('DEMO','portfolio'),true)});
+test('示範後台拒絕錯誤帳密',()=>assert.equal(validateDemoCredentials('demo','wrong'),false));
+test('後台賽程載入失敗時回復內建資料',async()=>{const loaded=await loadAdminMatches(async()=>{throw new Error('offline')});assert.equal(loaded.usingFallback,true);assert.deepEqual(loaded.matches,fallbackMatches)});
+test('後台賽程載入成功時不誤用備援',async()=>{const expected=[{id:'live'}];const loaded=await loadAdminMatches(async()=>({ok:true,json:async()=>expected}));assert.equal(loaded.usingFallback,false);assert.equal(loaded.matches,expected)});
